@@ -194,8 +194,16 @@ const api = {
     onCommand: (callback) => typeof callback === 'function' ? subscribeNative('mini-player:command', callback) : () => {},
   },
   updates: {
-    status: async () => ({ ok: true, state: { status: 'disabled', currentVersion: 'Rust Preview' } }),
-    check: failure, download: failure, install: failure, onState: noopSubscription,
+    status: () => invoke('updates_status'),
+    check: () => invoke('updates_check'),
+    download: () => invoke('updates_download'),
+    install: async () => {
+      window.dispatchEvent(new Event('wavely:flush-library'));
+      await Promise.all([pendingSave, pendingSessionSave]);
+      if (saveError || sessionSaveError) throw new Error(`Установка отменена: данные не сохранены. ${saveError || sessionSaveError}`);
+      return invoke('updates_install');
+    },
+    onState: (callback) => subscribeNative('updater-state', callback),
   },
   window: { minimize: () => windowCommand('minimize'), toggleMaximize: () => windowCommand('toggleMaximize'), close: () => closeWindow() },
 };

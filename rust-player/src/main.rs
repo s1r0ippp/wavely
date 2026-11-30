@@ -26,6 +26,7 @@ mod session;
 mod spectrum;
 mod streaming;
 mod tempo;
+mod updater;
 mod vk;
 mod vk_browser;
 mod youtube;
@@ -947,10 +948,51 @@ async fn session_save(state: State<'_, Arc<Backend>>, data: Value) -> Result<(),
     .await
 }
 
+#[tauri::command]
+fn updates_status(
+    window: WebviewWindow,
+    state: State<'_, updater::Worker>,
+) -> Result<updater::Reply, String> {
+    mini_sender(&window, "main")?;
+    Ok(state.status())
+}
+
+#[tauri::command]
+async fn updates_check(
+    app: AppHandle,
+    window: WebviewWindow,
+    state: State<'_, updater::Worker>,
+) -> Result<updater::Reply, String> {
+    mini_sender(&window, "main")?;
+    Ok(state.check(&app).await)
+}
+
+#[tauri::command]
+async fn updates_download(
+    app: AppHandle,
+    window: WebviewWindow,
+    state: State<'_, updater::Worker>,
+) -> Result<updater::Reply, String> {
+    mini_sender(&window, "main")?;
+    Ok(state.download(&app).await)
+}
+
+#[tauri::command]
+async fn updates_install(
+    app: AppHandle,
+    window: WebviewWindow,
+    state: State<'_, updater::Worker>,
+) -> Result<updater::Reply, String> {
+    mini_sender(&window, "main")?;
+    Ok(state.install(&app).await)
+}
+
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .setup(|app| {
+            app.manage(updater::Worker::new(app.package_info().version.to_string()));
             let data_dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
             app.manage(Arc::new(Backend {
@@ -969,6 +1011,10 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             backend_info,
+            updates_status,
+            updates_check,
+            updates_download,
+            updates_install,
             session_load,
             session_save,
             listening_update,

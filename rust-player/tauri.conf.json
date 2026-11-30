@@ -27,5 +27,12 @@
             ]
     }
   },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://github.com/s1r0ippp/wavely/releases/latest/download/latest.json"],
+      "pubkey": "",
+      "requireSignedVersion": true
+    }
+  },
   "bundle": { "active": false }
 }

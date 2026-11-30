@@ -7,7 +7,7 @@
 /.agents/
 /frontend/src/hooks/loudness-integration.test.cjs
 /frontend/src/lib/library.test.cjs
-
+/docs/
 # Dependencies and generated frontend
 node_modules/
 frontend/dist/
