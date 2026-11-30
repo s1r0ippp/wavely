@@ -1,0 +1,62 @@
+/* Settings-only scope preserves the home, fullscreen and mini player designs. */
+.settings-design {
+  width: 100%;
+  min-width: 0;
+  padding: .15rem .15rem 1rem;
+  color: var(--appearance-text);
+}
+.settings-design > :not(:first-child) { margin-top: .85rem; }
+.settings-design-tabs {
+  padding: .5rem;
+  gap: .35rem;
+  border: 1px solid color-mix(in srgb, var(--appearance-border) 65%, transparent);
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--appearance-background) 65%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--appearance-text) 4%, transparent);
+}
+.settings-design-tabs > button {
+  height: auto;
+  min-height: 2rem;
+  padding: .4rem .8rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--appearance-muted);
+  font-size: .75rem;
+  line-height: 1.4;
+  user-select: none;
+  transition: background-color .15s, border-color .15s, color .15s;
+  -webkit-app-region: no-drag;
+}
+.settings-design-tabs > button:hover {
+  color: var(--appearance-text);
+  background: color-mix(in srgb, var(--appearance-text) 6%, transparent);
+}
+.settings-design-tabs > button[aria-pressed="true"] {
+  color: var(--appearance-text);
+  border-color: color-mix(in srgb, var(--appearance-text) 24%, transparent);
+  background: color-mix(in srgb, var(--appearance-text) 11%, transparent);
+}
+.settings-design :is(section.glass, form.glass) {
+  padding: 1rem;
+  border-color: color-mix(in srgb, var(--appearance-border) 65%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--appearance-surface) 77%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--appearance-text) 4%, transparent);
+}
+.settings-design :is(h2, h3, legend) { color: var(--appearance-text); letter-spacing: -.02em; user-select: none; }
+.settings-design h2 { font-size: 1.2rem; line-height: 1.4; }
+.settings-design h3 { font-size: .95rem; line-height: 1.5; }
+.settings-design legend { font-size: .85rem; }
+.settings-design .appearance-page > :not(:first-child) { margin-top: 1rem; }
+.settings-design > div > header { padding: .1rem .2rem; }
+.settings-design > div > header p { max-width: 68rem; font-size: .8rem; line-height: 1.65; }
+.settings-design :is(button, input, select):focus-visible { outline: 2px solid var(--appearance-accent); outline-offset: 3px; }
+.settings-design button:disabled { cursor: not-allowed; opacity: .4; }
+@media (max-width: 640px) {
+  .settings-design-tabs { padding: .4rem; }
+  .settings-design-tabs > button { padding-inline: .65rem; }
+  .settings-design :is(section.glass, form.glass) { padding: .85rem; }
+}
+@media (prefers-reduced-motion: reduce) { .settings-design-tabs > button { transition: none; } }

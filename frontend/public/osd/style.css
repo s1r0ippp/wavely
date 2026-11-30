@@ -1,0 +1,25 @@
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; font-family: "Segoe UI", sans-serif; }
+#osd { --background: #141724; --text: #edf0fa; --muted: #a1aac4; --accent: #b7a3ff; --border: #353c55; width: 360px; height: 132px; padding: 12px; display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--background); color: var(--text); opacity: 0; transform: translateY(5px); transition: opacity 180ms ease, transform 180ms ease; }
+#osd.visible { opacity: 1; transform: translateY(0); }
+#osd.compact { width: 220px; height: 48px; padding: 0 12px; gap: 10px; border-radius: 12px; }
+#osd.compact .copy { display: flex; align-items: center; gap: 10px; }
+#osd.compact #eyebrow, #osd.compact #artist, #osd.compact #details { display: none; }
+#osd.compact #status-icon { flex-basis: 22px; height: 22px; background: transparent; border-radius: 0; }
+#osd.compact #title { order: 2; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+#osd.compact #volume-bar { flex: 1; margin-top: 0; }
+#cover { width: 72px; height: 72px; flex: 0 0 72px; object-fit: cover; border-radius: 5px; background: var(--border); }
+#osd:not(.track) #cover { display: none; }
+#cover.unavailable { visibility: hidden; }
+.copy { min-width: 0; flex: 1; }
+#eyebrow { color: var(--accent); font-size: 11px; font-weight: 650; }
+#title { overflow: hidden; color: var(--text); font-size: 15px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+#artist, #details { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+#osd.compact #title { font-size: 14px; }
+#status-icon { flex: 0 0 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+#status-icon svg { display: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#status-icon svg.active { display: block; }
+#status-icon svg.filled { fill: currentColor; stroke: none; }
+#volume-bar { height: 4px; margin-top: 7px; border-radius: 8px; background: var(--border); overflow: hidden; }
+#volume-fill { height: 100%; background: var(--accent); border-radius: inherit; transition: width 80ms ease; }
+@media (prefers-reduced-motion: reduce) { #osd, #volume-fill { transition: none; } }

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wavely Rust Preview</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header><span class="badge">RUST BACKEND · PREVIEW</span><h1>Wavely <span>Lab</span></h1>
+      <p>Тестовая оболочка. Рабочий Electron-плеер и его данные не изменяются.</p></header>
+    <section aria-labelledby="backend-heading">
+      <h2 id="backend-heading">Бэкенд</h2>
+      <p id="backend">Подключение…</p><p id="storage" class="path"></p>
+      <div class="actions"><button id="import" disabled>Копировать библиотеку Electron</button><button id="reload" disabled>Проверить библиотеку</button></div>
+      <p id="library-summary">Библиотека ещё не загружена.</p>
+      <div class="actions"><label for="collection">Раздел библиотеки</label><select id="collection" disabled></select><button id="open-collection" disabled>Открыть в очереди</button></</button>div>
+      <p class="muted">Локальные треки открываются по сохранённому пути. YouTube сначала скачивается через внешний yt-dlp, затем играет на Rust. Для Spotify/Deezer без ytId используется приблизительный поиск. Запросы передаются YouTube; cookies и прокси из Electron пока не переносятся.</p>
+    </section>
+    <section aria-labelledby="queue-heading">
+      <div class="section-heading"><h2 id="queue-heading">Очередь</h2><button id="pick" disabled>Добавить аудиофайлы</button></div>
+      <p class="muted">Звук декодируется и воспроизводится Rust-движком rodio. Node.js и HTML Audio не используются.</p>
+      <p id="empty">Выберите MP3, FLAC, WAV или другой поддерживаемый файл.</p>
+      <ol id="queue" aria-label="Очередь треков"></ol>
+    </section>
+    <section aria-labelledby="player-heading">
+      <h2 id="player-heading">Воспроизведение</h2><p id="current">Трек не выбран</p>
+      <div class="actions"><button id="previous" disabled>Назад</button><button id="toggle" disabled>Воспроизвести</button><button id="next" disabled>Далее</button><button id="stop" disabled>Стоп</button></div>
+      <label class="slider">Позиция <input id="seek" type="range" min="0" max="1" step="0.1" value="0" disabled><output id="time">0:00 / —</output></label>
+      <label class="slider">Громкость <input id="volume" type="range" min="0" max="1" step="0.01" value="1" disabled></label>
+    </section>
+    <p id="message" role="status" aria-live="polite"></p>
+    <footer>Пока не перенесены: каталог YouTube / SoundCloud, потоковый прокси, рекомендации, тексты, интеграции, миниплеер, OSD, трей и обновления. Кодеки и перемотка зависят от формата файла.</footer>
+  </main>
+</body>
+</html>

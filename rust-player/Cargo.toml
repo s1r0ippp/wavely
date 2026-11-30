@@ -1,0 +1,40 @@
+[package]
+name = "wavely-rust-preview"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "Isolated Rust backend preview for Wavely"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[[test]]
+name = "tempo"
+path = "src/tempo.rs"
+
+[[test]]
+name = "presence"
+path = "src/presence.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset", "tray-icon"] }
+tauri-plugin-global-shortcut = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+scraper = "0.24"
+encoding_rs = "0.8"
+discord-rich-presence = "=0.2.5"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls", "socks"] }
+tempfile = "3"
+sha1 = "0.10"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
+lofty = "0.22"
+rfd = "0.15"
+rodio = { version = "0.21", features = ["symphonia-all"] }
+rustfft = "6"
+ebur128 = "0.1"

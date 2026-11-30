@@ -1,0 +1,120 @@
+* { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+img, canvas, svg { -webkit-user-drag: none; user-drag: none; }
+::selection { background: transparent; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; color: var(--text, #edf0fa); font-family: "Segoe UI", sans-serif; }
+#mini, #volpop { --background: #141724; --text: #edf0fa; --muted: #a1aac4; --accent: #b7a3ff; --border: #353c55; }
+#mini {
+  position: absolute; right: 8px; bottom: 140px; width: 530px; height: 136px; padding: 16px 18px 16px 16px;
+
+  display: grid; grid-template-columns: 84px minmax(0, 1fr) 88px; align-items: center; gap: 14px;
+  overflow: hidden; border-radius: 34px;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  background:
+    radial-gradient(120% 140% at 100% 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+    color-mix(in srgb, var(--background) 96%, #000);
+  color: var(--text);
+  box-shadow: 0 4px 14px #0006, inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent);
+}
+#cover { width: 84px; height: 84px; border-radius: 24px; object-fit: cover; background: var(--border); box-shadow: 0 6px 18px #0006; }
+.middle { min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; padding: 2px 0; }
+.meta { min-width: 0; }
+#mini:not(.locked) :is(#cover, .meta, #orb) { cursor: move; touch-action: none; }
+button, input { cursor: pointer; }
+#title, #artist { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#title { color: var(--text); font-size: 14px; font-weight: 700; letter-spacing: .1px; }
+#artist { margin-top: 2px; color: var(--muted); font-size: 12px; }
+.controls { display: flex; align-items: center; gap: 4px; }
+.controls > button { display: grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; border: 0; border-radius: 50%; color: var(--muted); background: transparent; transition: color .15s, background .15s, transform .15s; }
+.controls > button:hover { color: var(--text); background: color-mix(in srgb, var(--text) 10%, transparent); }
+.controls > button:active { transform: scale(.94); }
+.controls > button.primary { width: 38px; height: 38px; color: var(--on-accent, #171027); background: var(--accent); box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 45%, transparent); }
+.controls > button.primary:hover { filter: brightness(1.12); background: var(--accent); }
+.controls svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.controls svg.filled { fill: currentColor; stroke: none; }
+.controls [data-icon="pause"] { display: none; }
+#mini.playing .controls [data-icon="play"] { display: none; }
+#mini.playing .controls [data-icon="pause"] { display: block; }
+.volume { display: flex; align-items: center; gap: 5px; margin-left: 6px; color: var(--muted); }
+/* Лайк / дизлайк */
+.controls > button.reaction { width: 28px; height: 28px; }
+.controls > button.reaction svg { width: 15px; height: 15px; }
+#like { margin-left: 4px; }
+.controls > button.reaction.active { color: var(--accent); }
+#like.active svg { fill: currentColor; }
+#volBtn { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; background: transparent; color: var(--muted); pointer-events: none; }
+#volBtn svg { width: 15px; height: 15px; }
+input[type=range]#volume, input[type=range]#volumeV { --progress: 50%; appearance: none; margin: 0; border-radius: 999px; outline: 0; background: linear-gradient(to right, var(--accent) var(--progress), color-mix(in srgb, var(--text) 16%, transparent) var(--progress)); }
+#volume { width: 58px; height: 4px; }
+#volume::-webkit-slider-thumb, #volumeV::-webkit-slider-thumb { width: 10px; height: 10px; appearance: none; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 1px 4px #0008; }
+#time { margin-left: auto; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+#seek { --progress: 0%; width: 100%; height: 5px; margin: 0; appearance: none; border-radius: 999px; outline: 0; background: linear-gradient(to right, var(--accent) var(--progress), color-mix(in srgb, var(--text) 16%, transparent) var(--progress)); }
+#seek:disabled { cursor: default; opacity: .5; }
+#seek::-webkit-slider-thumb { width: 11px; height: 11px; appearance: none; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 1px 4px #0008; }
+#orb { width: 88px; height: 88px; margin-top: 10px; }
+#compact, #pin, #close { position: absolute; top: 10px; display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 50%; color: var(--muted); background: transparent; transition: color .15s, background .15s; }
+#close { right: 14px; } #pin { right: 42px; } #compact { right: 70px; }
+#compact:hover, #pin:hover, #close:hover { color: var(--text); background: color-mix(in srgb, var(--text) 12%, transparent); }
+#pin svg { transform: rotate(45deg); opacity: .7; transition: transform .15s, opacity .15s; }
+#mini.locked #pin { color: var(--accent); } #mini.locked #pin svg { transform: rotate(0); opacity: 1; }
+#compact .i-grow { display: none; }
+
+/* ----- Компактный режим ----- */
+/* Запасной вариант без View Transitions */
+#mini.no-vt { transition: width .3s cubic-bezier(.3,.75,.2,1), height .3s cubic-bezier(.3,.75,.2,1); }
+#mini.no-vt > * { transition: opacity .16s ease .07s; }
+#mini.no-vt.fading > * { opacity: 0; transition: opacity .08s ease; }
+/* Плавная смена режима: браузер сам морфит элементы с одинаковыми именами */
+#mini { view-transition-name: card; }
+#cover { view-transition-name: cover; }
+.meta { view-transition-name: meta; }
+.controls { view-transition-name: controls; }
+#seek { view-transition-name: seek; }
+#orb { view-transition-name: orb; }
+#close { view-transition-name: closebtn; }
+#pin { view-transition-name: pinbtn; }
+#compact { view-transition-name: compactbtn; }
+::view-transition-group(*) { animation-duration: .34s; animation-timing-function: cubic-bezier(.3, .75, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+#mini.compact { width: 410px; height: 64px; padding: 10px 64px 10px 12px; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; border-radius: 28px; }
+#mini.compact #cover { width: 44px; height: 44px; border-radius: 14px; }
+#mini.compact #orb, #mini.compact #time, #mini.compact .reaction { display: none; }
+#mini.compact .middle { display: contents; }
+#mini.compact .meta { grid-column: 2; grid-row: 1; }
+#mini.compact .controls { grid-column: 3; grid-row: 1; gap: 2px; }
+#mini.compact .controls > button { width: 28px; height: 28px; }
+#mini.compact .controls > button.primary { width: 34px; height: 34px; }
+#mini.compact #close { top: 6px; right: 10px; width: 22px; height: 22px; }
+#mini.compact #compact { top: 34px; right: 10px; width: 22px; height: 22px; }
+#mini.compact #pin { top: 6px; right: 36px; width: 22px; height: 22px; }
+#mini.compact .i-shrink { display: none; } #mini.compact .i-grow { display: block; }
+#mini.compact #seek { position: absolute; left: 22px; right: 22px; bottom: 4px; width: auto; height: 3px; }
+#mini.compact #seek::-webkit-slider-thumb { width: 0; height: 0; }
+#mini.compact .volume { margin-left: 4px; }
+#mini.compact #volume { display: none; }
+#mini.compact #volBtn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); pointer-events: auto; transition: background .15s; }
+#mini.compact #volBtn:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+#mini.compact #volBtn svg { display: none; }
+#mini.compact #volBtn::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent); }
+
+/* ----- Выезжающая вверх громкость ----- */
+#volpop { position: absolute; bottom: 214px; left: 0; width: 34px; height: 118px; border-radius: 17px; border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); background: color-mix(in srgb, var(--background) 96%, #000); box-shadow: 0 4px 14px #0006; opacity: 0; transform: translateY(14px) scaleY(.6); transform-origin: bottom; pointer-events: none; transition: opacity .16s, transform .16s; }
+#volpop.down { bottom: auto; top: 214px; transform: translateY(-14px) scaleY(.6); transform-origin: top; }
+#volpop.open, #volpop.down.open { opacity: 1; transform: none; pointer-events: auto; }
+#volumeV { position: absolute; left: 50%; top: 50%; width: 88px; height: 4px; transform: translate(-50%, -50%) rotate(-90deg); }
+/* ----- Анимации ----- */
+@property --progress { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+#seek { transition: --progress .45s linear; }
+#seek.dragging { transition: none; }
+/* Пульс от музыки: переменную --energy (0..1) обновляет renderer.js */
+#mini { --energy: 0; }
+#mini.playing { box-shadow: 0 4px 14px #0006, inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent), inset 0 0 calc(var(--energy) * 34px) color-mix(in srgb, var(--accent) calc(var(--energy) * 55%), transparent); }
+#cover { scale: calc(1 + var(--energy) * .035); }
+/* Иконки плей/пауза и сердечко «выпрыгивают» при смене состояния */
+@keyframes iconPop { from { transform: scale(.55) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.controls [data-icon] { animation: iconPop .26s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes heartPop { 0% { transform: scale(1); } 40% { transform: scale(1.5); } 70% { transform: scale(.88); } 100% { transform: scale(1); } }
+#like.active svg { animation: heartPop .42s cubic-bezier(.3, 1.4, .5, 1); }
+.controls > button { transition: color .15s, background .15s, transform .18s cubic-bezier(.3, 1.5, .5, 1); }
+.controls > button:hover { transform: translateY(-1px); }
+.controls > button:active { transform: scale(.92); }
+/* Анимации плеера включены всегда, независимо от настройки Windows «Эффекты анимации». */

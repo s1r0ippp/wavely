@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <!-- Tauri injects the application CSP and IPC initialization for this window. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <style id="theme-colors" nonce="wavely-osd-theme"></style>
+  <title></title>
+</head>
+<body>
+  <main id="osd" class="track" aria-live="polite">
+    <span id="status-icon" aria-hidden="true">
+      <svg data-icon="play" viewBox="0 0 24 24" class="filled"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>
+      <svg data-icon="pause" viewBox="0 0 24 24" class="filled"><rect x="6.5" y="5" width="4" height="14" rx="1.2" /><rect x="13.5" y="5" width="4" height="14" rx="1.2" /></svg>
+      <svg data-icon="previous" viewBox="0 0 24 24" class="filled"><rect x="5" y="5" width="2.4" height="14" rx="1.2" /><path d="M19 6.2v11.6a.8.8 0 0 1-1.25.66L9.4 12.66a.8.8 0 0 1 0-1.32l8.35-5.8A.8.8 0 0 1 19 6.2z" /></svg>
+      <svg data-icon="next" viewBox="0 0 24 24" class="filled"><rect x="16.6" y="5" width="2.4" height="14" rx="1.2" /><path d="M5 6.2v11.6a.8.8 0 0 0 1.25.66l8.35-5.8a.8.8 0 0 0 0-1.32L6.25 5.54A.8.8 0 0 0 5 6.2z" /></svg>
+      <svg data-icon="repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3" /></svg>
+      <svg data-icon="volume" viewBox="0 0 24 24"><path d="M11 5 6.5 9H3v6h3.5L11 19z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+      <svg data-icon="muted" viewBox="0 0 24 24"><path d="M11 5 6.5 9H3v6h3.5L11 19z" /><path d="m16 9 5 6M21 9l-5 6" /></svg>
+    </span>
+    <img id="cover" alt="" hidden>
+    <div class="copy"><div id="eyebrow"></div><div id="title"></div><div id="artist"></div><div id="details"></div><div id="volume-bar" hidden><div id="volume-fill"></div></div></div>
+  </main>
+  <script src="bridge.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

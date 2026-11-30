@@ -1,0 +1,556 @@
+@import "tailwindcss";
+
+/* Preview scopes use the same palettes without changing the document theme. */
+:root, dialog::backdrop, [data-theme="default"] {
+  color-scheme: dark;
+  --appearance-background: #0b0d16;
+  --appearance-surface: #141724;
+  --appearance-panel: #1c2033;
+  --appearance-text: #edf0fa;
+  --appearance-muted: #a1aac4;
+  --appearance-accent: #b7a3ff;
+  --appearance-on-accent: #171027;
+  --appearance-border: #353c55;
+  --appearance-error: #ffb4ab;
+}
+html[data-theme="default"] {
+  --appearance-background: var(--artwork-background, #0b0d16);
+  --appearance-surface: var(--artwork-surface, #141724);
+  --appearance-panel: var(--artwork-panel, #1c2033);
+  --appearance-border: var(--artwork-border, #353c55);
+  --appearance-accent: var(--artwork-accent, #b7a3ff);
+  --appearance-text: var(--artwork-text, #edf0fa);
+  --appearance-muted: var(--artwork-muted, #a1aac4);
+  --appearance-on-accent: var(--artwork-on-accent, #171027);
+}
+html[data-theme="default"] dialog::backdrop {
+  --appearance-background: var(--artwork-background, #0b0d16);
+}
+[data-theme="amoled"], html[data-theme="amoled"] dialog::backdrop {
+  --appearance-background: #000;
+  --appearance-surface: #080808;
+  --appearance-panel: #141414;
+  --appearance-text: #f5f5f5;
+  --appearance-muted: #aaa;
+  --appearance-accent: #c5d5ff;
+  --appearance-on-accent: #10182c;
+  --appearance-border: #343434;
+}
+[data-theme="gruvbox"], html[data-theme="gruvbox"] dialog::backdrop {
+  --appearance-background: #282828;
+  --appearance-surface: #32302f;
+  --appearance-panel: #3c3836;
+  --appearance-text: #ebdbb2;
+  --appearance-muted: #bdae93;
+  --appearance-accent: #fabd2f;
+  --appearance-on-accent: #282828;
+  --appearance-border: #665c54;
+}
+[data-theme="gruvbox-material"], html[data-theme="gruvbox-material"] dialog::backdrop {
+  --appearance-background: #1d2021;
+  --appearance-surface: #282828;
+  --appearance-panel: #32302f;
+  --appearance-text: #d4be98;
+  --appearance-muted: #a89984;
+  --appearance-accent: #a9b665;
+  --appearance-on-accent: #1d2021;
+  --appearance-border: #5a524c;
+}
+[data-theme="everforest"], html[data-theme="everforest"] dialog::backdrop {
+  --appearance-background: #272e33;
+  --appearance-surface: #2d353b;
+  --appearance-panel: #343f44;
+  --appearance-text: #d3c6aa;
+  --appearance-muted: #9da9a0;
+  --appearance-accent: #a7c080;
+  --appearance-on-accent: #232a2e;
+  --appearance-border: #56635f;
+}
+[data-theme="solarized"], html[data-theme="solarized"] dialog::backdrop {
+  --appearance-background: #002b36;
+  --appearance-surface: #073642;
+  --appearance-panel: #104450;
+  --appearance-text: #eee8d5;
+  --appearance-muted: #93a1a1;
+  --appearance-accent: #2aa198;
+  --appearance-on-accent: #001e26;
+  --appearance-border: #42616a;
+}
+[data-theme="nord"], html[data-theme="nord"] dialog::backdrop {
+  --appearance-background: #2e3440;
+  --appearance-surface: #3b4252;
+  --appearance-panel: #434c5e;
+  --appearance-text: #eceff4;
+  --appearance-muted: #b5bfd0;
+  --appearance-accent: #88c0d0;
+  --appearance-on-accent: #242b36;
+  --appearance-border: #626e85;
+}
+[data-theme="tokyo-night"], html[data-theme="tokyo-night"] dialog::backdrop {
+  --appearance-background: #1a1b26;
+  --appearance-surface: #24283b;
+  --appearance-panel: #292e42;
+  --appearance-text: #c0caf5;
+  --appearance-muted: #9aa5ce;
+  --appearance-accent: #7aa2f7;
+  --appearance-on-accent: #151c30;
+  --appearance-border: #485477;
+}
+:root, dialog::backdrop, [data-theme] {
+  --appearance-glass: var(--appearance-surface);
+  --appearance-menu: var(--appearance-surface);
+  --appearance-input: var(--appearance-background);
+  --appearance-inset: var(--appearance-panel);
+  --appearance-overlay: color-mix(in srgb, var(--appearance-background) 65%, transparent);
+  --appearance-backdrop: color-mix(in srgb, var(--appearance-background) 85%, transparent);
+  --appearance-hover: color-mix(in srgb, var(--appearance-accent) 14%, var(--appearance-surface));
+}
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: var(--appearance-background);
+  color: var(--appearance-text);
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+/* Theme background, track artwork or uploaded image lives only in this fixed backdrop layer. */
+#root > div { background: var(--appearance-background); }
+.app-backdrop { background: var(--appearance-background); }
+.app-backdrop-custom, .app-backdrop-artwork { background: transparent; }
+.app-backdrop-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.app-backdrop-artwork .app-backdrop-image { filter: blur(25px); transform: scale(1.06); }
+.app-backdrop-glass {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--appearance-background) 58%, transparent);
+  -webkit-backdrop-filter: blur(25px) saturate(125%);
+  backdrop-filter: blur(25px) saturate(125%);
+}
+
+[data-theme="amoled"] .app-backdrop-glass { background: rgba(0, 0, 0, .58); }
+[data-theme="gruvbox"] .app-backdrop-glass { background: rgba(40, 40, 40, .58); }
+[data-theme="gruvbox-material"] .app-backdrop-glass { background: rgba(29, 32, 33, .58); }
+[data-theme="everforest"] .app-backdrop-glass { background: rgba(39, 46, 51, .58); }
+[data-theme="solarized"] .app-backdrop-glass { background: rgba(0, 43, 54, .58); }
+[data-theme="nord"] .app-backdrop-glass { background: rgba(46, 52, 64, .58); }
+[data-theme="tokyo-night"] .app-backdrop-glass { background: rgba(26, 27, 38, .58); }
+
+.app-viewport {
+  --app-titlebar-height: 40px;
+  --home-wave-offset: 80px;
+  height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+}
+.app-titlebar-drag {
+  height: var(--app-titlebar-height);
+  -webkit-app-region: drag;
+}
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  /* Reserve the titlebar outside the scroll area so it cannot cover page controls. */
+  padding-top: var(--app-titlebar-height);
+  overflow: hidden;
+  contain: layout;
+}
+.app-workspace {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow: hidden;
+  contain: layout paint;
+}
+.app-main {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+.app-shell > footer {
+  position: relative;
+  flex-shrink: 0;
+  isolation: isolate;
+  contain: layout paint;
+}
+.cache-orb-points {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  animation: cache-orb-clockwise 14s linear infinite;
+}
+html[data-page-hidden="true"] .cache-orb-points { animation-play-state: paused; }
+@keyframes cache-orb-clockwise { to { transform: rotate(360deg); } }
+
+.download-wave { overflow: hidden; }
+.download-wave-bars { display: flex; align-items: center; gap: clamp(2px, .5vw, 5px); height: 1.75rem; }
+.download-wave-bar { flex: 1; min-width: 2px; height: var(--wave-height); border-radius: 999px; background: #858b96; opacity: .4; transform-origin: center; }
+.download-wave-bar.is-ready { background: #65a7ff; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .download-wave-bar.is-ready { animation: download-wave-float 1.8s ease-in-out infinite; animation-delay: var(--wave-delay); }
+}
+html[data-page-hidden="true"] .download-wave-bar { animation-play-state: paused; }
+@keyframes download-wave-float { 0%, 100% { transform: scaleY(.8); opacity: .65; } 50% { transform: scaleY(1.25); opacity: 1; } }
+
+.home-page { min-height: 0; }
+.home-page > * { flex-shrink: 0; }
+.home-page > .artists-grid { margin-top: 16px; }
+.home-wave-block {
+  position: relative;
+  width: 100%;
+  height: clamp(140px, 24vh, 260px);
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+.wave-canvas-container {
+  position: absolute;
+  left: 4.25rem;
+  right: 0;
+  top: calc(200px + var(--home-wave-offset));
+  height: 260px;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.home-page > .my-wave-card {
+  background: var(--appearance-glass);
+  transition: transform .16s ease-out, background-color .16s ease-out, border-color .16s ease-out;
+}
+.home-page > .my-wave-card:focus-visible {
+  border-color: var(--appearance-accent);
+}
+@media (hover: hover) {
+  .home-page > .my-wave-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--appearance-accent) 40%, var(--appearance-border));
+  }
+}
+.home-page > .my-wave-card:active {
+  transform: translateY(0) scale(.995);
+}
+.home-page > .home-shelf {
+  animation: home-shelf-enter .32s ease-out;
+}
+@keyframes home-shelf-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* Only persistent control panels blur the image underneath them. */
+.liquid-glass-panel {
+  background: color-mix(in srgb, var(--appearance-panel) 45%, transparent) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  border: 1px solid color-mix(in srgb, var(--appearance-text) 8%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--appearance-text) 5%, transparent);
+}
+
+
+@layer components {
+  .glass {
+    background: var(--appearance-glass);
+    border: 1px solid var(--appearance-border);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .theme-surface {
+    background-color: var(--appearance-surface);
+    color: var(--appearance-text);
+    border-color: var(--appearance-border);
+  }
+  dialog.theme-surface::backdrop { background: var(--appearance-backdrop); }
+
+  /* ---------- палитра команд (Ctrl+K) ---------- */
+  /* Окно парит над интерфейсом: полупрозрачная подложка + размытие фона под ней.
+     Тему не ломаем — цвета берутся из тех же переменных. */
+  .palette-dialog {
+    background: color-mix(in srgb, var(--appearance-surface) 82%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid color-mix(in srgb, var(--appearance-text) 10%, transparent);
+    box-shadow:
+      0 24px 60px -12px rgba(0, 0, 0, .65),
+      0 4px 16px rgba(0, 0, 0, .35),
+      inset 0 1px 0 color-mix(in srgb, var(--appearance-text) 7%, transparent);
+    color: var(--appearance-text);
+  }
+  /* Разделитель вместо рамки: одна линия на всю ширину, без отступа от краёв. */
+  .palette-header {
+    border-bottom: 1px solid color-mix(in srgb, var(--appearance-text) 8%, transparent);
+    transition: border-color .18s;
+  }
+  .palette-dialog:focus-within .palette-header {
+    border-bottom-color: color-mix(in srgb, var(--appearance-accent) 45%, transparent);
+  }
+  .palette-input { color: var(--appearance-text); }
+  .palette-input::placeholder { color: color-mix(in srgb, var(--appearance-muted) 72%, transparent); }
+  .palette-icon-muted { color: color-mix(in srgb, var(--appearance-muted) 78%, transparent); }
+
+  /* Esc — полупрозрачный бейдж, те же формы у подсказок в подвале. */
+  .palette-esc,
+  .palette-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    height: 1.35rem;
+    padding: 0 .4rem;
+    border-radius: .45rem;
+    border: 1px solid color-mix(in srgb, var(--appearance-text) 10%, transparent);
+    background: color-mix(in srgb, var(--appearance-text) 7%, transparent);
+    color: color-mix(in srgb, var(--appearance-muted) 92%, transparent);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: .01em;
+  }
+
+  .palette-section-title {
+    padding: .5rem .75rem .25rem;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--appearance-muted) 68%, transparent);
+  }
+
+  .palette-row {
+    position: relative;
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: .7rem;
+    border-radius: .6rem;
+    padding: .5rem .75rem;
+    font-size: .875rem;
+    color: color-mix(in srgb, var(--appearance-text) 78%, transparent);
+    transition: background-color .13s, color .13s, box-shadow .13s;
+  }
+  .palette-row:hover { background: color-mix(in srgb, var(--appearance-text) 5%, transparent); }
+  .palette-row .palette-icon { color: color-mix(in srgb, var(--appearance-muted) 82%, transparent); transition: color .13s; }
+  .palette-row .palette-hint {
+    max-width: 45%;
+    font-size: .75rem;
+    color: color-mix(in srgb, var(--appearance-muted) 72%, transparent);
+  }
+
+  /* Активный пункт: мягкая подложка, свечение и акцентная полоска слева. */
+  .palette-row[aria-selected="true"] {
+    color: var(--appearance-text);
+    background: color-mix(in srgb, var(--appearance-accent) 16%, transparent);
+    box-shadow:
+      inset 2px 0 0 var(--appearance-accent),
+      0 0 0 1px color-mix(in srgb, var(--appearance-accent) 22%, transparent),
+      0 6px 18px -8px color-mix(in srgb, var(--appearance-accent) 55%, transparent);
+  }
+  .palette-row[aria-selected="true"] .palette-icon { color: var(--appearance-accent); }
+  .palette-row[aria-selected="true"] .palette-hint { color: color-mix(in srgb, var(--appearance-muted) 92%, transparent); }
+
+  /* Статус-бейдж — единственный вид правого элемента управления у команд-состояний.
+     Бейдж выбран вместо тумблера, потому что режимов повтора три (выкл / один трек /
+     все), а бинарный переключатель столько состояний выразить не может. */
+  .palette-badge {
+    flex-shrink: 0;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--appearance-text) 10%, transparent);
+    padding: .1rem .5rem;
+    font-size: .6875rem;
+    color: color-mix(in srgb, var(--appearance-muted) 92%, transparent);
+  }
+  .palette-badge[data-active="true"] {
+    border-color: color-mix(in srgb, var(--appearance-accent) 50%, transparent);
+    background: color-mix(in srgb, var(--appearance-accent) 14%, transparent);
+    color: var(--appearance-accent);
+  }
+
+  /* Подвал: чуть темнее корпуса, клавиши — миниатюрные кнопки. */
+  .palette-footer {
+    border-top: 1px solid color-mix(in srgb, var(--appearance-text) 8%, transparent);
+    background: color-mix(in srgb, var(--appearance-background) 45%, transparent);
+    color: color-mix(in srgb, var(--appearance-muted) 72%, transparent);
+  }
+  .palette-kbd { min-width: 1.25rem; height: 1.2rem; padding: 0 .3rem; border-radius: .35rem; font-size: 10px; }
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    border-radius: 999px;
+    cursor: pointer;
+    background: linear-gradient(to right, var(--appearance-accent) var(--p, 0%), var(--appearance-border) var(--p, 0%));
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: var(--appearance-accent);
+    transition: width .15s, height .15s;
+  }
+  .range:hover::-webkit-slider-thumb { width: 10px; height: 10px; }
+  .volume-range { background: transparent; }
+  .volume-range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--appearance-accent) var(--p, 0%), var(--appearance-border) var(--p, 0%));
+  }
+  .volume-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: var(--appearance-accent);
+  }
+  .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+  .eq span { width: 3px; background: var(--appearance-accent); border-radius: 1px; animation: eq .9s ease-in-out infinite; }
+  .eq span:nth-child(2) { animation-delay: -.3s; }
+  .eq span:nth-child(3) { animation-delay: -.6s; }
+}
+
+.appearance-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-height: 44px;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+.appearance-toggle-track {
+  display: block;
+  width: 40px;
+  height: 24px;
+  padding: 2px;
+  border: 1px solid var(--appearance-muted);
+  border-radius: 999px;
+  background: var(--appearance-panel);
+  transition: background-color .18s, border-color .18s;
+}
+.appearance-toggle-thumb {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--appearance-muted);
+  transition: transform .18s, background-color .18s;
+}
+.appearance-toggle[aria-checked="true"] .appearance-toggle-track {
+  background: var(--appearance-accent);
+  border-color: var(--appearance-accent);
+}
+.appearance-toggle[aria-checked="true"] .appearance-toggle-thumb {
+  transform: translateX(16px);
+  background: var(--appearance-on-accent);
+}
+.appearance-toggle:disabled { opacity: .4; cursor: not-allowed; }
+.appearance-upload-progress { width: min(100%, 20rem); accent-color: var(--appearance-accent); }
+.appearance-muted { color: var(--appearance-muted); }
+.appearance-accent { color: var(--appearance-accent); }
+.appearance-error { color: var(--appearance-error); }
+
+/* Перестановка очереди перетаскиванием. Стрелки рядом остаются для клавиатуры,
+   поэтому ручка — только визуальная подсказка, а не единственный способ. */
+.queue-row { border-radius: .75rem; transition: background-color .13s, opacity .13s; }
+.queue-row[data-dragging="true"] { opacity: .45; }
+.queue-row[data-drop-target="true"] {
+  background: color-mix(in srgb, var(--appearance-accent) 14%, transparent);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--appearance-accent) 70%, transparent);
+}
+.queue-grip {
+  padding: 0 .1rem;
+  cursor: grab;
+  color: color-mix(in srgb, var(--appearance-muted) 70%, transparent);
+}
+.queue-row[data-dragging="true"] .queue-grip { cursor: grabbing; }
+.queue-grip:hover { color: var(--appearance-accent); }
+.appearance-button {
+  border: 2px solid var(--appearance-border);
+  border-radius: .75rem;
+  padding: .5rem .85rem;
+  color: var(--appearance-text);
+  background: var(--appearance-surface);
+  font-size: .875rem;
+  cursor: pointer;
+  transition: background-color .18s, border-color .18s;
+}
+.appearance-button:hover:not(:disabled) { background: var(--appearance-hover); }
+.appearance-button[aria-pressed="true"], .theme-choice[data-selected="true"] {
+  border-color: var(--appearance-accent);
+  background: var(--appearance-hover);
+}
+.appearance-button:disabled { cursor: not-allowed; opacity: .4; }
+.appearance-primary, .appearance-primary:hover:not(:disabled) { background: var(--appearance-accent); color: var(--appearance-on-accent); border-color: var(--appearance-accent); }
+.appearance-input { background: var(--appearance-input); color: var(--appearance-text); border: 1px solid var(--appearance-border); }
+:where(button, input, select, textarea, a, summary):focus-visible { outline: 2px solid var(--appearance-accent); outline-offset: 3px; }
+/* Исключение из правила выше: поле поиска палитры не рисует фокус-рамку в любом
+   состоянии — единственная хромировка верхней панели это нижняя линия
+   .palette-header. Селектор обязан жить вне @layer: объявления без слоя бьют
+   любые слоёные (утилиты Tailwind, .palette-* в components) независимо от
+   специфичности, поэтому правило, положенное в слой, здесь проигрывало. */
+.palette-input,
+.palette-input:focus,
+.palette-input:focus-visible {
+  outline: none;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type="checkbox"], input[type="radio"] { accent-color: var(--appearance-accent); }
+.welcome-screen { background: var(--appearance-background); color: var(--appearance-text); }
+.theme-choice { display: flex; flex-wrap: wrap; align-items: center; border: 2px solid var(--appearance-border); border-radius: .75rem; overflow: hidden; }
+.theme-choice-select { flex: 1; padding: .85rem; text-align: left; cursor: pointer; }
+.theme-choice-preview { padding: .65rem; margin: .25rem; border-radius: .5rem; color: var(--appearance-accent); font-size: .75rem; cursor: pointer; }
+.theme-choice button:hover { background: var(--appearance-hover); }
+.theme-preview { background: var(--appearance-backdrop); color: var(--appearance-text); }
+.preview-cover { background: linear-gradient(135deg, var(--appearance-accent), var(--appearance-panel)); }
+.preview-progress { background: var(--appearance-accent); }
+.genre-expansion { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .24s ease, opacity .24s ease; }
+.genre-expansion[data-expanded="true"] { grid-template-rows: 1fr; opacity: 1; }
+.appearance-page, #root main > :not(.fixed) { animation: page-enter .24s ease-out; }
+.theme-dialog, dialog[open], [role="dialog"] > .glass { animation: dialog-enter .22s ease-out; }
+@keyframes page-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes dialog-enter { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes eq { 0%, 100% { height: 3px; } 50% { height: 14px; } }
+
+/* Exact legacy utilities, not blanket descendant colors: retain semantic error colors,
+   transparent inputs, cover gradients, and component-specific states. */
+#root .text-white { color: var(--appearance-text); }
+#root :is(.text-white\/35, .text-white\/40, .text-white\/45, .text-white\/50, .text-white\/60, .text-white\/65, .text-white\/70, .text-white\/80) { color: var(--appearance-muted); }
+#root :is(.bg-white\/5, .bg-white\/10, .bg-white\/15, .bg-white\/20) { background-color: var(--appearance-inset); }
+#root :is(button, a).bg-white { background: var(--appearance-accent); color: var(--appearance-on-accent); }
+#root :is(.border-white\/10, .border-white\/15, .border-white\/20) { border-color: var(--appearance-border); }
+#root :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]) { color: var(--appearance-text); }
+#root :is(input, textarea)::placeholder { color: var(--appearance-muted); }
+#root :is(.bg-\[\#141724\], .bg-\[\#202436\], .bg-\[\#161927\]) { background-color: var(--appearance-surface); }
+#root :is(.bg-black\/20, .bg-black\/25, .bg-black\/30) { background-color: var(--appearance-input); }
+#root :is(button, a).hover\:bg-white\/10:hover { background-color: var(--appearance-hover); }
+#root :is(button, a).hover\:bg-white\/90:hover { background-color: var(--appearance-accent); }
+#root .hover\:text-white:hover { color: var(--appearance-text); }
+@layer base { * { scrollbar-width: thin; scrollbar-color: var(--appearance-border) transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .home-page > .home-shelf { animation: none; }
+  .home-page > .my-wave-card { transition: none; }
+  .home-page > .my-wave-card:is(:hover, :active) { transform: none; }
+  .appearance-page, #root main > :not(.fixed), .theme-dialog, dialog[open], [role="dialog"], [role="dialog"] > .glass, .eq span { animation: none; }
+  .eq span { height: 7px; }
+  .genre-expansion, .appearance-button, .appearance-toggle-track, .appearance-toggle-thumb, .range::-webkit-slider-thumb { transition: none; }
+}

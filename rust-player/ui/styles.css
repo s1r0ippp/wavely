@@ -1,0 +1,20 @@
+:root { color-scheme: dark; font: 15px/1.55 system-ui, sans-serif; background: #101114; color: #eceef2; }
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(ellipse at top left, #28304470, transparent 65%); min-height: 100vh; }
+main { max-width: 960px; margin: auto; padding: 32px clamp(16px, 4vw, 44px); }
+h1 { font-size: 2rem; letter-spacing: -.04em; margin: 8px 0; } h1 span, .muted, header p, footer { color: #a3a8b4; }
+h2 { font-size: 1rem; margin: 0 0 12px; } p { margin: 8px 0; }
+.badge { font-size: .7rem; letter-spacing: .14em; color: #a7d9c8; }
+section { margin-top: 20px; padding: 22px; background: #171a20c9; border: 1px solid #ffffff19; border-radius: 18px; }
+.actions, .section-heading { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .section-heading { justify-content: space-between; }
+button { font: inherit; border: 1px solid #ffffff28; border-radius: 999px; padding: 8px 16px; color: inherit; background: #ffffff0c; cursor: pointer; }
+button:hover:not(:disabled) { background: #ffffff1c; } button:disabled { opacity: .4; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid #a7d9c8; outline-offset: 4px; }
+.path, footer, .muted { font-size: .8rem; overflow-wrap: anywhere; } .path { color: #9aa3b4; }
+#queue { padding: 0; list-style: none; max-height: 280px; overflow-y: auto; }
+#queue li { margin: 6px 0; } #queue button { width: 100%; text-align: left; border-radius: 10px; overflow-wrap: anywhere; }
+#queue button[aria-current="true"] { background: #a7d9c817; border-color: #a7d9c877; }
+.slider { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 18px; font-size: .85rem; }
+.slider input { flex: 1; min-width: 120px; accent-color: #b9d9ce; } output { font-variant-numeric: tabular-nums; }
+#message { min-height: 1.5em; color: #a7d9c8; overflow-wrap: anywhere; } #message.error { color: #ffa9a9; }
+footer { margin: 22px 0; } @media (prefers-reduced-motion: no-preference) { button { transition: background .15s; } }

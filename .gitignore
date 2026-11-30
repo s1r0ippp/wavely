@@ -1,0 +1,58 @@
+# Legacy Electron app stays local; GitHub contains the Tauri app only
+/electron/
+/main.js
+/preload.js
+/electron-builder.updates.cjs
+/UPDATES.md
+/.agents/
+/frontend/src/hooks/loudness-integration.test.cjs
+/frontend/src/lib/library.test.cjs
+
+# Dependencies and generated frontend
+node_modules/
+frontend/dist/
+rust-player/react-dist/
+
+# Rust build artifacts (Cargo.lock is intentionally tracked)
+rust-player/target/
+rust-player/gen/
+
+# Packages and local test executables
+release/
+*.exe
+*.msi
+*.pdb
+*.blockmap
+*.zip
+*.7z
+
+# Personal snapshots and recordings
+backups/
+recovery-backup-*/
+.video-review/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*cookie*.txt
+*cookie*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Runtime data: never publish library/profile credentials
+library.json
+playback-session.json
+presence.json
+presence-settings.json
+browser-settings.json
+youtube-network-settings.json
+audio-preview/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini

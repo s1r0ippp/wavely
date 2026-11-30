@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Wavely Rust Preview",
+  "version": "0.1.0",
+  "identifier": "com.wavely.rust-preview",
+  "build": {
+    "beforeBuildCommand": "npm --prefix .. run build:tauri-ui",
+        "frontendDist": "react-dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{
+      "label": "main",
+      "title": "Wavely — Rust Backend Preview",
+      "width": 1000,
+      "height": 720,
+      "minWidth": 820,
+      "minHeight": 560,
+      "decorations": false
+    }],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost https://asset.localhost; media-src 'self' asset: http://asset.localhost https://asset.localhost blob:; img-src 'self' data: blob: https:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-src 'none'",
+            "assetProtocol": { "enable": true, "scope": [] },
+      "capabilities": [
+              { "identifier": "main-events", "windows": ["main", "mini-player"], "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"] },
+              { "identifier": "osd-events", "windows": ["shortcut-osd"], "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"] }
+            ]
+    }
+  },
+  "bundle": { "active": false }
+}
