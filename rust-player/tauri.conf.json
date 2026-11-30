@@ -1,10 +1,10 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Wavely Rust Preview",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "com.wavely.rust-preview",
   "build": {
-    "beforeBuildCommand": "npm --prefix .. run build:tauri-ui",
+    "beforeBuildCommand": "npm run build:tauri-ui",
         "frontendDist": "react-dist"
   },
   "app": {
@@ -30,7 +30,7 @@
   "plugins": {
     "updater": {
       "endpoints": ["https://github.com/s1r0ippp/wavely/releases/latest/download/latest.json"],
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDFEMTlDNkE0OTlDQTRENUQKUldSZFRjcVpwTVlaSGJWdlQydWVTWDJyOXBPOTNEemxrWmtCRkxPbTkzRzcwVFpHNS9PclJwOEEK",
       "requireSignedVersion": true
     }
   },

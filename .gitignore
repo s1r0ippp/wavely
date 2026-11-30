@@ -39,6 +39,8 @@ recovery-backup-*/
 *cookie*.json
 *.pem
 *.key
+!rust-player/updater-public.key
+*.password.txt
 *.p12
 *.pfx
 

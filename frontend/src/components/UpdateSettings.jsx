@@ -27,6 +27,7 @@ export default function UpdateSettings() {
     <section className="glass space-y-4 rounded-2xl p-5">
       <h2 className="text-lg font-semibold">Обновления Wavely</h2>
       <p className="text-sm text-white/60">Текущая версия: {state?.currentVersion || '…'}</p>
+      <p className="text-xs appearance-muted">Канал: стабильный · GitHub Releases</p>
       <p role="status">{LABELS[status] || 'Загрузка…'}{state?.version ? ` · ${state.version}` : ''}</p>
       {status === 'disabled' && <p className="text-sm text-white/50">Для обновлений нужна первая установленная NSIS-версия и настроенный публичный ключ проверки подписи. Portable и dev-сборки не обновляются этим механизмом.</p>}
             {state?.error && <p role="alert" className="break-words text-sm text-red-200">{state.error}</p>}

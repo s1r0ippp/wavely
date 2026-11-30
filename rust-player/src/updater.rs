@@ -35,15 +35,16 @@ pub struct Worker {
 
 fn public_key() -> Option<&'static str> {
     option_env!("WAVELY_UPDATER_PUBLIC_KEY")
+        .or(Some(include_str!("../updater-public.key")))
         .map(str::trim)
         .filter(|key| !key.is_empty())
 }
 
 fn disabled_reason(key: Option<&str>, windows: bool, debug: bool, nsis: bool) -> Option<String> {
     if key.map(str::trim).filter(|key| !key.is_empty()).is_none() {
-        Some("Updates disabled: WAVELY_UPDATER_PUBLIC_KEY was not embedded at build time".into())
+        Some("Обновления отключены: при сборке не задан публичный ключ проверки подписи".into())
     } else if !windows || debug || !nsis {
-        Some("Updates require a release Windows NSIS installation; portable/dev builds are unsupported. Install the first signed installer manually".into())
+        Some("Обновления доступны в установленной Windows NSIS-версии. Portable и dev-сборки не поддерживаются; первый установщик нужно запустить вручную".into())
     } else {
         None
     }
@@ -266,7 +267,7 @@ mod tests {
         for key in [None, Some(""), Some("  ")] {
             assert!(disabled_reason(key, true, false, true)
                 .unwrap()
-                .contains("PUBLIC_KEY"));
+                .contains("публичный ключ"));
         }
     }
 
@@ -302,7 +303,10 @@ mod tests {
             serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
         assert_eq!(config["bundle"]["active"], false);
         assert_eq!(config["plugins"]["updater"]["endpoints"][0], ENDPOINT);
-        assert_eq!(config["plugins"]["updater"]["pubkey"], "");
+        assert_eq!(
+            config["plugins"]["updater"]["pubkey"],
+            include_str!("../updater-public.key").trim()
+        );
         assert_eq!(config["plugins"]["updater"]["requireSignedVersion"], true);
     }
 
