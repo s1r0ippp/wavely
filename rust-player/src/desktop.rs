@@ -54,9 +54,22 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
     if let Some(window) = app.get_webview_window("main") {
         let main = window.clone();
         window.on_window_event(move |event| {
+            if let WindowEvent::Focused(focused) = event {
+                // Native focus events also cover opening via mini-player or taskbar.
+                let _ = main.emit("window:activity", json!({
+                    "visible": main.is_visible().unwrap_or(true) && !main.is_minimized().unwrap_or(false),
+                    "focused": focused,
+                }));
+            }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 match main.hide() {
-                    Ok(()) => api.prevent_close(),
+                    Ok(()) => {
+                        let _ = main.emit(
+                            "window:activity",
+                            json!({"visible": false, "focused": false}),
+                        );
+                        api.prevent_close();
+                    }
                     Err(error) => eprintln!("Could not hide main window: {error}"),
                 }
             }
@@ -82,6 +95,9 @@ fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
                         .and_then(|_| window.set_focus());
                     if let Err(error) = result {
                         eprintln!("Could not open main window: {error}");
+                    } else {
+                        let _ = window
+                            .emit("window:activity", json!({"visible": true, "focused": true}));
                     }
                 }
             }

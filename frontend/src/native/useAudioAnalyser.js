@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { isPageHidden } from '../lib/page-activity';
 import { effectiveEq, readFx, subscribeFx } from '../lib/audio-fx';
 
 export const getFadeNode = () => null;
@@ -45,7 +46,7 @@ export default function useAudioAnalyser(audioRef, enabled, fxEnabled = false, g
     let revision = 0;
     let timer;
     let inFlight = false;
-    const running = () => !disposed && !document.hidden && !media.paused && !media.ended && Boolean(media.src) && !media.seeking;
+    const running = () => !disposed && !isPageHidden() && !media.paused && !media.ended && Boolean(media.src) && !media.seeking;
     const schedule = () => {
       if (running() && !timer && !inFlight) timer = setTimeout(poll, 70);
     };

@@ -348,6 +348,7 @@ fn run(target: &str, maximum: usize, data_dir: &Path) -> QueryResult {
 }
 
 fn run_uncached(target: &str, maximum: usize, args: &[String]) -> QueryResult {
+    let _activity = crate::resources::ytdlp_use()?;
     let mut stdout =
         tempfile::tempfile().map_err(|e| format!("Cannot create yt-dlp output file: {e}"))?;
     let mut stderr =

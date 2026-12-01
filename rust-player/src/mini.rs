@@ -23,6 +23,7 @@ static STATE: Mutex<MiniState> = Mutex::new(MiniState {
     drag: None,
     ignore: true,
     generation: 0,
+    volume_popup: None,
 });
 struct MiniState {
     payload: Option<Value>,
@@ -34,6 +35,7 @@ struct MiniState {
     drag: Option<(PhysicalPosition<i32>, Instant)>,
     ignore: bool,
     generation: u64,
+    volume_popup: Option<[f64; 4]>,
 }
 fn state() -> std::sync::MutexGuard<'static, MiniState> {
     STATE.lock().unwrap_or_else(|e| e.into_inner())
@@ -234,7 +236,11 @@ fn track_pointer(win: &WebviewWindow) -> Result<(), String> {
     } else {
         (530.0, 136.0)
     };
-    if x >= w - 8.0 - cw && x <= w - 8.0 && y >= h - 140.0 - ch && y <= h - 140.0 {
+    let popup = { state().volume_popup };
+    let over_popup = popup.is_some_and(|[left, top, width, height]| {
+        x >= left - 4.0 && x <= left + width + 4.0 && y >= top - 4.0 && y <= top + height + 4.0
+    });
+    if over_popup || (x >= w - 8.0 - cw && x <= w - 8.0 && y >= h - 140.0 - ch && y <= h - 140.0) {
         ignore(win, false)?;
     } else if x < 0.0 || x > w || y < 0.0 || y > h {
         ignore(win, true)?;
@@ -248,6 +254,7 @@ fn hide(app: &AppHandle) -> Result<(), String> {
         s.visible = false;
         s.ready = false;
         s.drag = None;
+        s.volume_popup = None;
         s.generation = s.generation.wrapping_add(1);
     }
     if let Some(win) = app.get_webview_window(LABEL) {
@@ -357,7 +364,7 @@ pub fn ready(app: AppHandle) -> Result<(), String> {
     if !state().visible {
         return Ok(());
     }
-    state().ready = true;
+    state().ready = false;
     window(&app)?
         .emit("mini-player:active", true)
         .map_err(|e| e.to_string())?;
@@ -417,6 +424,28 @@ pub fn command(app: AppHandle, action: String, value: Value) -> Result<(), Strin
                 s.compact = !s.compact;
             }
             position(&win, win.outer_position().map_err(|e| e.to_string())?)?;
+        }
+        "volume-popup" => {
+            let bounds = if value.is_null() {
+                None
+            } else {
+                let values = value
+                    .as_array()
+                    .filter(|v| v.len() == 4)
+                    .ok_or("Invalid popup bounds")?;
+                let mut bounds = [0.0; 4];
+                for (i, item) in values.iter().enumerate() {
+                    bounds[i] = item
+                        .as_f64()
+                        .filter(|n| n.is_finite() && n.abs() <= 4096.0)
+                        .ok_or("Invalid popup bounds")?;
+                }
+                if bounds[2] <= 0.0 || bounds[3] <= 0.0 {
+                    return Err("Invalid popup size".into());
+                }
+                Some(bounds)
+            };
+            state().volume_popup = bounds;
         }
         "ignore" => {
             let b = value.as_bool().ok_or("Expected mouse-ignore boolean")?;

@@ -1,6 +1,7 @@
 import { Fragment, memo, useMemo } from 'react';
 import Cover from './Cover';
 import ArtistCredits from './ArtistCredits';
+import useCacheAvailability from '../hooks/useCacheAvailability';
 import { formatTime } from '../lib/format';
 import { trackKey } from '../lib/library';
 import { IconHeart, IconMore, IconPlay } from './Icons';
@@ -16,7 +17,7 @@ const neverBanned = () => false;
 const artistName = (track) => track.artist?.trim() || 'Неизвестный исполнитель';
 const artistKey = (track) => artistName(track).toLocaleLowerCase();
 
-const TrackRow = memo(function TrackRow({ track, i, active, isPlaying, liked, onPlay, onMore, onOpenArtist, showGlobalViews }) {
+const TrackRow = memo(function TrackRow({ track, i, active, isPlaying, liked, onPlay, onMore, onOpenArtist, showGlobalViews, cacheStatus }) {
   return (
     <li>
       <div
@@ -61,6 +62,7 @@ const TrackRow = memo(function TrackRow({ track, i, active, isPlaying, liked, on
         {showGlobalViews && <span className="hidden shrink-0 text-xs tabular-nums appearance-muted sm:block" title="Просмотры по данным YouTube Music, не суммарные стримы артиста">
           {track.globalViewsLabel ? `${track.globalViewsLabel} · YouTube` : 'Просмотры недоступны'}
         </span>}
+        {cacheStatus === 'cached' && <span className="shrink-0 rounded-full border border-[var(--appearance-accent)]/30 px-2 py-0.5 text-[10px] text-[var(--appearance-accent)]" title="Готовый аудиофайл сейчас есть в кэше. Автоочистка может удалить его позже; это не постоянное офлайн-хранилище." aria-label="Аудио есть в кэше">↓ Кэш</span>}
         {liked && <IconHeart filled className="h-3.5 w-3.5 shrink-0 text-fuchsia-300/80" />}
         <span className="text-xs tabular-nums text-white/40">{formatTime(track.duration)}</span>
         <button
@@ -98,6 +100,8 @@ export default function TrackList({ items, currentKey, isPlaying, likedKeys, onP
     return { groups, ordered };
   }, [items, groupByArtist, isArtistBanned]);
 
+  const cacheAvailability = useCacheAvailability(ordered);
+
   if (!ordered.length) {
     return <div className="px-6 py-16 text-center text-sm text-white/40">{emptyText}</div>;
   }
@@ -116,6 +120,7 @@ export default function TrackList({ items, currentKey, isPlaying, likedKeys, onP
               </li>
             )}
             <TrackRow
+              cacheStatus={cacheAvailability[key]}
               track={track}
               i={i}
               active={active}

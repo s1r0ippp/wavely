@@ -112,6 +112,7 @@ function closePopup() {
   popupOpen = false;
   clearTimeout(popupTimer);
   volpop.classList.remove('open');
+  invoke('volume-popup', null);
 }
 // Куда выезжать ползунку: вверх, а если сверху не хватает места на мониторе — вниз.
 function popupGoesDown() {
@@ -130,7 +131,14 @@ function openPopup() {
   volpop.classList.toggle('down', popupGoesDown());
   const rect = volBtn.getBoundingClientRect();
   volpop.style.left = `${Math.round(rect.left + rect.width / 2 - 17)}px`;
-  requestAnimationFrame(() => { if (popupOpen) volpop.classList.add('open'); });
+  requestAnimationFrame(() => {
+    if (!popupOpen) return;
+    volpop.classList.add('open');
+
+    // Use the popup's layout box; its opening transform temporarily shrinks it.
+    invoke('volume-popup', [volpop.offsetLeft, volpop.offsetTop, volpop.offsetWidth, volpop.offsetHeight]);
+    setIgnore(false);
+  });
   armPopupTimer();
 }
 function applyVolume(value, force) {
@@ -143,7 +151,11 @@ function applyVolume(value, force) {
   }
 }
 for (const input of [volume, volumeV]) {
-  input.addEventListener('pointerdown', () => { volumeDragging = true; });
+  input.addEventListener('pointerdown', (event) => {
+    volumeDragging = true;
+    input.setPointerCapture(event.pointerId);
+    setIgnore(false);
+  });
   input.addEventListener('input', () => applyVolume(Number(input.value), false));
   input.addEventListener('change', () => applyVolume(Number(input.value), true));
 }
@@ -340,9 +352,10 @@ function setIgnore(value) {
   invoke('ignore', value);
 }
 document.addEventListener('mousemove', (e) => {
+  if (volumeDragging) { setIgnore(false); return; }
   setIgnore(!(e.target instanceof Element && e.target.closest('#mini, #volpop.open')));
 });
-document.documentElement.addEventListener('mouseleave', () => setIgnore(true));
+document.documentElement.addEventListener('mouseleave', () => { if (!volumeDragging) setIgnore(true); });
 
 // ---------- Перетаскивание окна ----------
 let drag = null;

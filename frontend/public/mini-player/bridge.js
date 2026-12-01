@@ -16,7 +16,7 @@
     onActive: (callback) => subscribe('active', callback),
     onLevels: (callback) => subscribe('levels', callback),
     command(action, value = null) {
-      if (!['toggle', 'next', 'previous', 'seek', 'volume', 'like', 'dislike', 'lock', 'compact', 'ignore', 'drag-start', 'drag-move', 'drag-end', 'close', 'open-main'].includes(action)) return;
+      if (!['toggle', 'next', 'previous', 'seek', 'volume', 'like', 'dislike', 'lock', 'compact', 'ignore', 'volume-popup', 'drag-start', 'drag-move', 'drag-end', 'close', 'open-main'].includes(action)) return;
       return invoke('mini_command', { action, value }).catch(report);
     },
   };

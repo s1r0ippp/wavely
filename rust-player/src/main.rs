@@ -30,6 +30,7 @@ mod updater;
 mod vk;
 mod vk_browser;
 mod youtube;
+mod ytdlp_update;
 
 use audio::{AudioEngine, PlaybackStatus};
 use local::{LocalFiles, Track};
@@ -434,6 +435,15 @@ async fn retain_audio_cache(
     let dir = state.data_dir.clone();
     blocking(move || youtube::retain_playback(paths.into_iter().map(PathBuf::from).collect(), &dir))
         .await
+}
+
+#[tauri::command]
+async fn cache_availability(
+    state: State<'_, Arc<Backend>>,
+    tracks: Vec<Value>,
+) -> Result<Value, String> {
+    let dir = state.data_dir.clone();
+    blocking(move || youtube::cache_availability(&tracks, &dir)).await
 }
 
 #[tauri::command]
@@ -1007,6 +1017,7 @@ fn main() {
                 prepared_streams: Mutex::new(StreamRegistry::default()),
             }));
             desktop::setup(app)?;
+            ytdlp_update::start();
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -1054,6 +1065,7 @@ fn main() {
             local_pick_folder,
             artwork_pixels,
             retain_audio_cache,
+            cache_availability,
             audio_cache_info,
             clear_audio_cache,
             window_action,

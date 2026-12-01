@@ -153,6 +153,7 @@ const api = {
   preparePlaylist: (tracks) => response('prepare_playlist', { tracks }),
   retryPreload: () => response('retry_preload'),
   preloadStatus: () => response('preload_status'), cancelPreload: () => response('cancel_preload'),
+  cacheAvailability: (tracks) => response('cache_availability', { tracks }),
   audioCacheInfo: () => response('audio_cache_info'), clearAudioCache: () => response('clear_audio_cache'),
   presence: {
     get: () => invoke('presence_get'),
@@ -177,10 +178,17 @@ const api = {
     },
   onShortcut: (callback) => subscribeNative('shortcuts:triggered', callback), onImportProgress: (callback) => subscribeNative('import:progress', callback),
   onWindowActivity(callback) {
-    const send = () => callback({ visible: !document.hidden, focused: document.hasFocus() });
+    let nativeVisible = true;
+    const send = () => callback({ visible: nativeVisible && !document.hidden, focused: nativeVisible && document.hasFocus() });
+    const unsubscribe = subscribeNative('window:activity', (activity) => {
+      nativeVisible = activity?.visible !== false;
+      if (document.documentElement) document.documentElement.dataset.nativeHidden = String(!nativeVisible);
+      if (document.documentElement) document.documentElement.dataset.pageHidden = String(!nativeVisible || document.hidden);
+      callback({ visible: nativeVisible && !document.hidden, focused: activity?.focused === true });
+    });
     document.addEventListener('visibilitychange', send);
     window.addEventListener('focus', send); window.addEventListener('blur', send); send();
-    return () => { document.removeEventListener('visibilitychange', send); window.removeEventListener('focus', send); window.removeEventListener('blur', send); };
+    return () => { unsubscribe(); document.removeEventListener('visibilitychange', send); window.removeEventListener('focus', send); window.removeEventListener('blur', send); };
   },
   miniPlayer: {
     toggle: () => response('mini_toggle'),
@@ -208,7 +216,7 @@ const api = {
   window: { minimize: () => windowCommand('minimize'), toggleMaximize: () => windowCommand('toggleMaximize'), close: () => closeWindow() },
 };
 window.api = api;
-const syncMotionVisibility = () => { if (document.documentElement) document.documentElement.dataset.pageHidden = String(document.hidden); };
+const syncMotionVisibility = () => { if (document.documentElement) document.documentElement.dataset.pageHidden = String(document.hidden || document.documentElement.dataset.nativeHidden === 'true'); };
 document.addEventListener('visibilitychange', syncMotionVisibility);
 syncMotionVisibility();
 subscribeNative('desktop:quit-requested', () => closeWindow(true));

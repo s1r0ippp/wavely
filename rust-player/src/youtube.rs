@@ -227,6 +227,45 @@ pub fn prefetch(track: &Value, data_dir: &Path) -> Result<PathBuf, String> {
     request(track, data_dir, false)
 }
 
+/// Inspect preview availability without downloading, pinning, or touching files.
+/// Local paths are handled by the caller, not by the preview cache.
+pub fn cache_availability(tracks: &[Value], dir: &Path) -> Result<Value, String> {
+    if tracks.len() > 500 {
+        return Err("Cache availability accepts at most 500 tracks".into());
+    }
+    let _pins = lock(cache_guard());
+    let cache = dir.join("audio-preview");
+    let mut items = Vec::with_capacity(tracks.len());
+    for track in tracks {
+        let Some(source) = track.get("source").and_then(Value::as_str) else {
+            continue;
+        };
+        let id = match track.get("id") {
+            Some(Value::String(id)) if !id.is_empty() => id.clone(),
+            Some(Value::Number(id)) => id.to_string(),
+            _ => continue,
+        };
+        let status = match target(track) {
+            Ok(target) if source != "local" => {
+                // cached() refreshes eviction timestamps; availability must only stat.
+                let complete = fs::symlink_metadata(cache_path(&cache, &target))
+                    .is_ok_and(|meta| meta.is_file() && meta.len() > 0 && meta.len() <= MAX_AUDIO);
+                if complete {
+                    "cached"
+                } else {
+                    "online"
+                }
+            }
+            _ => "unsupported",
+        };
+        items.push(serde_json::json!({
+            "key": format!("{source}:{id}"),
+            "status": status,
+        }));
+    }
+    Ok(serde_json::json!({"ok": true, "items": items}))
+}
+
 /// Return and pin an existing preview without scheduling a download.
 pub fn cached_audio(track: &Value, dir: &Path) -> Result<Option<PathBuf>, String> {
     let target = target(track)?;
@@ -274,6 +313,7 @@ impl Drop for ResolverPermit {
 
 /// Resolve an ephemeral direct stream without downloading or altering cache pins.
 pub fn resolve_stream(track: &Value, dir: &Path) -> Result<Value, String> {
+    let _activity = crate::resources::ytdlp_use()?;
     let target = target(track)?;
     let _permit = ResolverPermit::acquire()?;
     let cache = cache_directory(dir)?;
@@ -521,6 +561,7 @@ fn request(track: &Value, data_dir: &Path, foreground: bool) -> Result<PathBuf, 
 }
 
 fn download(target: &str, cache: &Path, destination: &Path) -> Result<PathBuf, String> {
+    let _activity = crate::resources::ytdlp_use()?;
     let temp = tempfile::Builder::new()
         .prefix("download-")
         .tempdir_in(cache)
@@ -932,6 +973,116 @@ mod tests {
     use serde_json::json;
 
     const ID: &str = "Ab_cd-Ef012";
+
+    #[test]
+    fn cache_availability_validates_each_record_and_preserves_keys() {
+        let dir = tempfile::tempdir().unwrap();
+        let tracks = vec![
+            json!({"source": "youtube", "id": ID}),
+            json!({"source": "spotify", "id": 42, "title": "Song"}),
+            json!({"source": "youtube", "id": "invalid"}),
+            json!({"source": "spotify", "id": "bad", "title": ""}),
+            json!({"source": "local", "id": "file", "ytId": ID}),
+            json!({"source": "unknown", "id": "other"}),
+            json!({"source": "youtube", "ytId": ID}),
+            json!({"source": "youtube", "id": null}),
+            json!({"source": "youtube", "id": {"bad": true}}),
+            json!({"source": "youtube", "id": ""}),
+            json!({"id": ID}),
+            Value::Null,
+        ];
+        assert_eq!(
+            cache_availability(&tracks, dir.path()).unwrap(),
+            json!({
+                "ok": true,
+                "items": [
+                    {"key": format!("youtube:{ID}"), "status": "online"},
+                    {"key": "spotify:42", "status": "online"},
+                    {"key": "youtube:invalid", "status": "unsupported"},
+                    {"key": "spotify:bad", "status": "unsupported"},
+                    {"key": "local:file", "status": "unsupported"},
+                    {"key": "unknown:other", "status": "unsupported"},
+                ]
+            })
+        );
+        assert!(!dir.path().join("audio-preview").exists());
+        let absent = dir.path().join("absent");
+        assert!(cache_availability(&tracks, &absent).is_ok());
+        assert!(!absent.exists());
+        assert_eq!(
+            cache_availability(&[], &absent).unwrap(),
+            json!({"ok": true, "items": []})
+        );
+        assert!(cache_availability(&vec![tracks[0].clone(); 500], &absent).is_ok());
+        assert!(cache_availability(&vec![tracks[0].clone(); 501], &absent).is_err());
+        assert!(!absent.exists());
+    }
+
+    #[test]
+    fn cache_availability_is_read_only_and_does_not_pin() {
+        let dir = tempfile::tempdir().unwrap();
+        let cache = cache_directory(dir.path()).unwrap();
+        let track = json!({"source": "youtube", "id": ID});
+        let path = cache_path(&cache, &target(&track).unwrap());
+        fs::write(&path, b"complete audio").unwrap();
+        File::options()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(60))
+            .unwrap();
+        let before = cache_info(dir.path()).unwrap();
+        let modified = fs::metadata(&path).unwrap().modified().unwrap();
+        let directory_modified = fs::metadata(&cache).unwrap().modified().unwrap();
+        for _ in 0..2 {
+            assert_eq!(
+                cache_availability(&[track.clone()], dir.path()).unwrap(),
+                json!({
+                    "ok": true, "items": [{"key": format!("youtube:{ID}"), "status": "cached"}]
+                })
+            );
+        }
+        assert_eq!(cache_info(dir.path()).unwrap(), before);
+        assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), modified);
+        assert_eq!(
+            fs::metadata(&cache).unwrap().modified().unwrap(),
+            directory_modified
+        );
+        let pins = lock(cache_guard());
+        assert!(!pins.active.contains(&path));
+        assert!(!pins.preparing.contains_key(&path));
+    }
+
+    #[test]
+    fn cache_availability_ignores_invalid_and_partial_entries() {
+        let dir = tempfile::tempdir().unwrap();
+        let cache = cache_directory(dir.path()).unwrap();
+        let track = json!({"source": "youtube", "id": ID});
+        let path = cache_path(&cache, &target(&track).unwrap());
+        let partial = cache.join("download-active");
+        fs::create_dir(&partial).unwrap();
+        fs::write(partial.join("audio.m4a"), b"partial").unwrap();
+        let online =
+            json!({"ok": true, "items": [{"key": format!("youtube:{ID}"), "status": "online"}]});
+        assert_eq!(
+            cache_availability(&[track.clone()], dir.path()).unwrap(),
+            online
+        );
+        let file = File::create(&path).unwrap();
+        assert_eq!(
+            cache_availability(&[track.clone()], dir.path()).unwrap(),
+            online
+        );
+        file.set_len(MAX_AUDIO + 1).unwrap();
+        assert_eq!(
+            cache_availability(&[track.clone()], dir.path()).unwrap(),
+            online
+        );
+        drop(file);
+        fs::remove_file(&path).unwrap();
+        fs::create_dir(&path).unwrap();
+        assert_eq!(cache_availability(&[track], dir.path()).unwrap(), online);
+    }
 
     #[test]
     fn cached_audio_only_reuses_validated_entries_and_pins_hits() {

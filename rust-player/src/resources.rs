@@ -1,4 +1,13 @@
 use std::path::{Path, PathBuf};
+use std::sync::{RwLock, RwLockReadGuard};
+
+pub static YTDLP_ACTIVITY: RwLock<()> = RwLock::new(());
+
+pub fn ytdlp_use() -> Result<RwLockReadGuard<'static, ()>, String> {
+    YTDLP_ACTIVITY
+        .read()
+        .map_err(|_| "yt-dlp activity lock is poisoned".to_owned())
+}
 
 pub fn ytdlp() -> PathBuf {
     resolve_candidates(
@@ -82,6 +91,27 @@ mod tests {
             colocated,
             |path| files.iter().any(|file| path == Path::new(file)),
         )
+    }
+
+    #[test]
+    fn activity_readers_share_and_prevent_replacement() {
+        let first = ytdlp_use().unwrap();
+        let second = ytdlp_use().unwrap();
+        assert!(YTDLP_ACTIVITY.try_write().is_err());
+        drop((first, second));
+    }
+
+    #[test]
+    fn activity_writer_is_exclusive_and_releases_on_drop() {
+        let activity = RwLock::new(());
+        let writer = activity.try_write().unwrap();
+        assert!(activity.try_read().is_err());
+        assert!(activity.try_write().is_err());
+        drop(writer);
+        let reader = activity.try_read().unwrap();
+        assert!(activity.try_write().is_err());
+        drop(reader);
+        assert!(activity.try_write().is_ok());
     }
 
     #[test]
